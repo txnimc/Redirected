@@ -1,0 +1,14 @@
+# Every mixin of the mod is applied (its target class loaded) and the game still plays.
+
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+wait 40
+java mod_loaded
+java redirected_audit
+cmd fill 3 -60 0 3 -60 2 minecraft:stone
+cmd setblock 3 -60 0 minecraft:redstone_torch
+cmd setblock 3 -60 2 minecraft:fire
+cmd summon minecraft:cow 5 -60 0
+wait 40
+shot after_audit
+logged director_ran /\[playtest\] finished/

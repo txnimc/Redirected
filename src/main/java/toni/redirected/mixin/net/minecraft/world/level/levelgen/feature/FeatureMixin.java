@@ -1,16 +1,16 @@
 package toni.redirected.mixin.net.minecraft.world.level.levelgen.feature;
 
-import toni.redirected.utils.values.CommonValues;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.levelgen.feature.Feature;
+//? if <26.3 {
+/*import toni.redirected.utils.values.CommonValues;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(Feature.class)
+@Mixin(net.minecraft.world.level.levelgen.feature.Feature.class)
 public abstract class FeatureMixin {
-    @Redirect(method = "checkNeighbors", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Direction;values()[Lnet/minecraft/core/Direction;"))
-    private static Direction[] redirectDirections() {
+    @Redirect(method = "checkNeighbors(Ljava/util/function/Function;Lnet/minecraft/core/BlockPos;Ljava/util/function/Predicate;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Direction;values()[Lnet/minecraft/core/Direction;"))
+    private static net.minecraft.core.Direction[] redirectDirections() {
         return CommonValues.DIRECTIONS;
     }
 }
+*///?}

@@ -1,17 +1,16 @@
-#if mc < 211
 package toni.redirected.mixin.net.minecraft.world.level.saveddata.maps;
 
-import toni.redirected.utils.values.CommonValues;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
+//? if <1.21 {
+/*import toni.redirected.utils.values.CommonValues;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(MapDecoration.Type.class)
+@Mixin(net.minecraft.world.level.saveddata.maps.MapDecoration.Type.class)
 public abstract class MapDecorationTypeMixin {
-    @Redirect(method = "byIcon", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;values()[Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;"))
-    private static MapDecoration.Type[] redirectMapDecorationTypes() {
+    @Redirect(method = "byIcon(B)Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;values()[Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;"))
+    private static net.minecraft.world.level.saveddata.maps.MapDecoration.Type[] redirectMapDecorationTypes() {
         return CommonValues.MAP_DECORATION_TYPES;
     }
 }
-#endif
+*///?}

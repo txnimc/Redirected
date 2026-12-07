@@ -1,6 +1,7 @@
 package toni.redirected.utils.map;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+//? if <26.1 {
+/*import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -30,3 +31,4 @@ public class ClientMaps {
         SOUND_TYPE_NAME_MAP.put("event", Sound.Type.SOUND_EVENT);
     }
 }
+*///?}

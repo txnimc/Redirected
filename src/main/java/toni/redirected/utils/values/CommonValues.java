@@ -1,74 +1,60 @@
 package toni.redirected.utils.values;
 
-import net.minecraft.core.Direction;
-import net.minecraft.core.Direction8;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.animal.horse.Markings;
-import net.minecraft.world.entity.animal.horse.Variant;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SupportType;
-import net.minecraft.world.level.block.entity.CommandBlockEntity;
-import net.minecraft.world.level.block.entity.JigsawBlockEntity;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
-import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.chunk.storage.IOWorker;
-import net.minecraft.world.level.levelgen.DensityFunctions;
-import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-
-#if mc >= 211
-import net.minecraft.world.level.pathfinder.PathType;
-#else
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
-#endif
-
 public class CommonValues {
-    #if mc >= 211
-    public static final PathType[] BLOCK_PATH_TYPES = PathType.values();
-    #else
-    public static final MapDecoration.Type[] MAP_DECORATION_TYPES = MapDecoration.Type.values();
-    public static final BlockPathTypes[] BLOCK_PATH_TYPES = BlockPathTypes.values();
-    #endif
-
-    public static final PackType[] PACK_TYPES = PackType.values();
-    public static final Half[] HALVES = Half.values();
-    public static final Direction8[] DIRECTION_8_S = Direction8.values();
-    public static final IOWorker.Priority[] IO_WORKER_PRIORITIES = IOWorker.Priority.values();
-    public static final GenerationStep.Carving[] GENERATION_STEP_CARVINGS = GenerationStep.Carving.values();
-    public static final Direction[] DIRECTIONS = Direction.values();
-    public static final Direction.Axis[] AXES = Direction.Axis.values();
-    public static final InteractionHand[] INTERACTION_HANDS = InteractionHand.values();
-    public static final SoundSource[] SOUND_SOURCES = SoundSource.values();
-    public static final Heightmap.Types[] HEIGHT_MAP_TYPES = Heightmap.Types.values();
-    public static final MobCategory[] MOB_CATEGORIES = MobCategory.values();
-    public static final Difficulty[] DIFFICULTIES = Difficulty.values();
-    public static final CommandBlockEntity.Mode[] COMMAND_BLOCK_ENTITY_MODES = CommandBlockEntity.Mode.values();
-    public static final JigsawBlockEntity.JointType[] JOINT_TYPES = JigsawBlockEntity.JointType.values();
-    public static final Mirror[] MIRRORS = Mirror.values();
-    public static final DyeColor[] DYE_COLORS = DyeColor.values();
-    public static final GameType[] GAME_TYPES = GameType.values();
-    public static final DripstoneThickness[] DRIPSTONE_THICKNESSES = DripstoneThickness.values();
-    public static final EquipmentSlot[] EQUIPMENT_SLOTS = EquipmentSlot.values();
-    public static final ObjectiveCriteria.RenderType[] OBJECTIVE_CRITERIA_RENDER_TYPES = ObjectiveCriteria.RenderType.values();
-    public static final Markings[] MARKINGS = Markings.values();
-    public static final Variant[] HORSE_VARIANTS = Variant.values();
-    public static final AbstractArrow.Pickup[] PICKUPS = AbstractArrow.Pickup.values();
+//? if >=1.21 {
+    public static final net.minecraft.world.level.pathfinder.PathType[] BLOCK_PATH_TYPES = net.minecraft.world.level.pathfinder.PathType.values();
+//?}
+//? if <1.21 {
+/*    public static final net.minecraft.world.level.pathfinder.BlockPathTypes[] BLOCK_PATH_TYPES = net.minecraft.world.level.pathfinder.BlockPathTypes.values();
+*///?}
+//? if <1.21 {
+/*    public static final net.minecraft.world.level.saveddata.maps.MapDecoration.Type[] MAP_DECORATION_TYPES = net.minecraft.world.level.saveddata.maps.MapDecoration.Type.values();
+*///?}
+    public static final net.minecraft.server.packs.PackType[] PACK_TYPES = net.minecraft.server.packs.PackType.values();
+    public static final net.minecraft.world.level.block.state.properties.Half[] HALVES = net.minecraft.world.level.block.state.properties.Half.values();
+//? if <26.3 {
+/*    public static final net.minecraft.core.Direction8[] DIRECTION_8_S = net.minecraft.core.Direction8.values();
+*///?}
+//? if <26.1 {
+/*    public static final net.minecraft.world.level.levelgen.GenerationStep.Carving[] GENERATION_STEP_CARVINGS = net.minecraft.world.level.levelgen.GenerationStep.Carving.values();
+*///?}
+    public static final net.minecraft.core.Direction[] DIRECTIONS = net.minecraft.core.Direction.values();
+    public static final net.minecraft.core.Direction.Axis[] AXES = net.minecraft.core.Direction.Axis.values();
+    public static final net.minecraft.world.InteractionHand[] INTERACTION_HANDS = net.minecraft.world.InteractionHand.values();
+    public static final net.minecraft.sounds.SoundSource[] SOUND_SOURCES = net.minecraft.sounds.SoundSource.values();
+    public static final net.minecraft.world.level.levelgen.Heightmap.Types[] HEIGHT_MAP_TYPES = net.minecraft.world.level.levelgen.Heightmap.Types.values();
+    public static final net.minecraft.world.entity.MobCategory[] MOB_CATEGORIES = net.minecraft.world.entity.MobCategory.values();
+    public static final net.minecraft.world.Difficulty[] DIFFICULTIES = net.minecraft.world.Difficulty.values();
+    public static final net.minecraft.world.level.block.entity.CommandBlockEntity.Mode[] COMMAND_BLOCK_ENTITY_MODES = net.minecraft.world.level.block.entity.CommandBlockEntity.Mode.values();
+    public static final net.minecraft.world.level.block.entity.JigsawBlockEntity.JointType[] JOINT_TYPES = net.minecraft.world.level.block.entity.JigsawBlockEntity.JointType.values();
+    public static final net.minecraft.world.level.block.Mirror[] MIRRORS = net.minecraft.world.level.block.Mirror.values();
+    public static final net.minecraft.world.item.DyeColor[] DYE_COLORS = net.minecraft.world.item.DyeColor.values();
+    public static final net.minecraft.world.level.GameType[] GAME_TYPES = net.minecraft.world.level.GameType.values();
+//? if <26.3 {
+/*    public static final net.minecraft.world.level.block.state.properties.DripstoneThickness[] DRIPSTONE_THICKNESSES = net.minecraft.world.level.block.state.properties.DripstoneThickness.values();
+*///?}
+    public static final net.minecraft.world.entity.EquipmentSlot[] EQUIPMENT_SLOTS = net.minecraft.world.entity.EquipmentSlot.values();
+    public static final net.minecraft.world.scores.criteria.ObjectiveCriteria.RenderType[] OBJECTIVE_CRITERIA_RENDER_TYPES = net.minecraft.world.scores.criteria.ObjectiveCriteria.RenderType.values();
+//? if >=26.1 {
+    public static final net.minecraft.world.entity.animal.equine.Markings[] MARKINGS = net.minecraft.world.entity.animal.equine.Markings.values();
+//?}
+//? if <26.1 {
+/*    public static final net.minecraft.world.entity.animal.horse.Markings[] MARKINGS = net.minecraft.world.entity.animal.horse.Markings.values();
+*///?}
+//? if >=26.1 {
+    public static final net.minecraft.world.entity.animal.equine.Variant[] HORSE_VARIANTS = net.minecraft.world.entity.animal.equine.Variant.values();
+//?}
+//? if <26.1 {
+/*    public static final net.minecraft.world.entity.animal.horse.Variant[] HORSE_VARIANTS = net.minecraft.world.entity.animal.horse.Variant.values();
+*///?}
+//? if >=26.1 {
+    public static final net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup[] PICKUPS = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.values();
+//?}
+//? if <26.1 {
+/*    public static final net.minecraft.world.entity.projectile.AbstractArrow.Pickup[] PICKUPS = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.values();
+*///?}
+    public static final net.minecraft.world.level.block.SupportType[] SUPPORT_TYPES = net.minecraft.world.level.block.SupportType.values();
+    public static final net.minecraft.world.level.block.Rotation[] ROTATIONS = net.minecraft.world.level.block.Rotation.values();
+    public static final net.minecraft.world.level.levelgen.GenerationStep.Decoration[] DECORATIONS = net.minecraft.world.level.levelgen.GenerationStep.Decoration.values();
     public static final int directionsLength = DIRECTIONS.length;
-    public static final SupportType[] SUPPORT_TYPES = SupportType.values();
-    public static final Rotation[] ROTATIONS = Rotation.values();
-    public static final GenerationStep.Decoration[] DECORATIONS = GenerationStep.Decoration.values();
-    public static final DensityFunctions.Marker.Type[] DENSITY_FUNCTIONS_MARKER_TYPES = DensityFunctions.Marker.Type.values();
-    public static final DensityFunctions.Mapped.Type[] DENSITY_FUNCTIONS_MAPPED_TYPES = DensityFunctions.Mapped.Type.values();
-    public static final DensityFunctions.TwoArgumentSimpleFunction.Type[] DENSITY_FUNCTIONS_TWO_ARGUMENT_SIMPLE_FUNCTION_TYPES = DensityFunctions.TwoArgumentSimpleFunction.Type.values();
 }

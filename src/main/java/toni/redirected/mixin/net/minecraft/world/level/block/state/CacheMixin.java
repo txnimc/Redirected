@@ -1,6 +1,7 @@
 package toni.redirected.mixin.net.minecraft.world.level.block.state;
 
-import toni.redirected.utils.values.CommonValues;
+//? if <26.1 {
+/*import toni.redirected.utils.values.CommonValues;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -30,3 +31,18 @@ public abstract class CacheMixin {
         return false;
     }
 }
+*///?}
+//? if >=26.1 {
+import toni.redirected.utils.values.CommonValues;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+@Mixin(targets = "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase$Cache")
+public abstract class CacheMixin {
+    @Redirect(method = "<init>(Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/SupportType;values()[Lnet/minecraft/world/level/block/SupportType;"))
+    private net.minecraft.world.level.block.SupportType[] redirectSupportTypes() {
+        return CommonValues.SUPPORT_TYPES;
+    }
+}
+//?}

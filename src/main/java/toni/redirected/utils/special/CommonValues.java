@@ -1,7 +1,7 @@
 package toni.redirected.utils.special;
 
-import net.minecraft.world.entity.vehicle.Boat;
-
 public class CommonValues {
-    public static final Boat.Type[] BOAT_TYPES = Boat.Type.values();
+//? if <26.1 {
+/*    public static final net.minecraft.world.entity.vehicle.Boat.Type[] BOAT_TYPES = net.minecraft.world.entity.vehicle.Boat.Type.values();
+*///?}
 }

@@ -1,18 +1,16 @@
-#if FORGELIKE && mc <= 201
 package toni.redirected.mixin.forge.net.minecraftforge.network;
 
-import toni.redirected.forge.utils.CommonValues;
-import net.minecraftforge.network.NetworkDirection;
+//? if !fabric && <1.21 {
+/*import toni.redirected.forge.utils.CommonValues;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(value = NetworkDirection.class, remap = false)
+@Mixin(value = net.minecraftforge.network.NetworkDirection.class, remap = false)
 public abstract class NetworkDirectionMixin {
-    @Redirect(method = "reply", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/network/NetworkDirection;values()[Lnet/minecraftforge/network/NetworkDirection;"))
-    private NetworkDirection[] redirectNetworkDirections() {
+    @Redirect(method = "reply()Lnet/minecraftforge/network/NetworkDirection;", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/network/NetworkDirection;values()[Lnet/minecraftforge/network/NetworkDirection;"))
+    private net.minecraftforge.network.NetworkDirection[] redirectNetworkDirections() {
         return CommonValues.NETWORK_DIRECTIONS;
     }
 }
-
-#endif
+*///?}

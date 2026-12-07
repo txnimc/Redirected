@@ -1,80 +1,25 @@
 package toni.redirected;
 
-import net.minecraft.world.level.block.Blocks;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import toni.redirected.platform.Platform;
+import toni.redirected.playtest.PlaytestBoot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+/**
+ * Common entry point. Every loader's entry class (platform/<loader>) calls {@link #init} first, on the client and on
+ * a dedicated server. Keep loader-specific code out of here: ask {@link Platform#get()} for what differs.
+ */
+public final class Redirected {
+    public static final String MOD_ID = "redirected";
+    public static final String NAME = "Redirected";
+    public static final Logger LOG = LoggerFactory.getLogger(NAME);
 
-#if FABRIC
-    import net.fabricmc.api.ClientModInitializer;
-    import net.fabricmc.api.ModInitializer;
-    #if after_21_1
-    import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
-    import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
-    import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-    #endif
-
-    #if current_20_1
-    import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
-    #endif
-#endif
-
-#if FORGE
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-#endif
-
-
-#if NEO
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-#endif
-
-
-#if FORGELIKE
-@Mod("redirected")
-#endif
-public class Redirected #if FABRIC implements ModInitializer, ClientModInitializer #endif
-{
-    public static final String MODNAME = "Redirected";
-    public static final String ID = "redirected";
-    public static final Logger LOGGER = LogManager.getLogger(MODNAME);
-
-    public Redirected(#if NEO IEventBus modEventBus, ModContainer modContainer #endif) {
-        #if FORGE
-        var context = FMLJavaModLoadingContext.get();
-        var modEventBus = context.getModEventBus();
-        #endif
-
-        #if FORGELIKE
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::clientSetup);
-        #endif
+    private Redirected() {
     }
 
-
-    #if FABRIC @Override #endif
-    public void onInitialize() {
-
+    public static void init(Platform platform) {
+        Platform.set(platform);
+        PlaytestBoot.init();
+        LOG.info("{} loaded on {}", NAME, platform.loader());
     }
-
-    #if FABRIC @Override #endif
-    public void onInitializeClient() {
-
-    }
-
-    // Forg event stubs to call the Fabric initialize methods, and set up cloth config screen
-    #if FORGELIKE
-    public void commonSetup(FMLCommonSetupEvent event) { onInitialize(); }
-    public void clientSetup(FMLClientSetupEvent event) { onInitializeClient(); }
-    #endif
 }

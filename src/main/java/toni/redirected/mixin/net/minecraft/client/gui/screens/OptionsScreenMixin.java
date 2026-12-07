@@ -1,21 +1,30 @@
 package toni.redirected.mixin.net.minecraft.client.gui.screens;
 
-import toni.redirected.utils.values.CommonValues;
-import net.minecraft.world.Difficulty;
+//? if >=1.21 <26.1 {
+/*import toni.redirected.utils.values.CommonValues;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-#if mc >= 211
-import net.minecraft.client.gui.screens.options.OptionsScreen;
-#else
-import net.minecraft.client.gui.screens.OptionsScreen;
-#endif
-
-@Mixin(OptionsScreen.class)
+@Mixin(net.minecraft.client.gui.screens.options.OptionsScreen.class)
 public abstract class OptionsScreenMixin {
-    @Redirect(method = "createDifficultyButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Difficulty;values()[Lnet/minecraft/world/Difficulty;"))
-    private static Difficulty[] redirectDifficulties() {
+    @Redirect(method = "createDifficultyButton(IILjava/lang/String;Lnet/minecraft/client/Minecraft;)Lnet/minecraft/client/gui/components/CycleButton;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Difficulty;values()[Lnet/minecraft/world/Difficulty;"))
+    private static net.minecraft.world.Difficulty[] redirectDifficulties() {
         return CommonValues.DIFFICULTIES;
     }
 }
+*///?}
+//? if <1.21 {
+/*import toni.redirected.utils.values.CommonValues;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+@Mixin(net.minecraft.client.gui.screens.OptionsScreen.class)
+public abstract class OptionsScreenMixin {
+    @Redirect(method = "createDifficultyButton(IILjava/lang/String;Lnet/minecraft/client/Minecraft;)Lnet/minecraft/client/gui/components/CycleButton;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Difficulty;values()[Lnet/minecraft/world/Difficulty;"))
+    private static net.minecraft.world.Difficulty[] redirectDifficulties() {
+        return CommonValues.DIFFICULTIES;
+    }
+}
+*///?}

@@ -1,10 +1,10 @@
-#if FORGELIKE && mc <= 201
 package toni.redirected.forge.utils;
-import net.minecraftforge.common.BiomeManager;
-import net.minecraftforge.network.NetworkDirection;
 
 public class CommonValues {
-    public static final BiomeManager.BiomeType[] BIOME_TYPES = BiomeManager.BiomeType.values();
-    public static final NetworkDirection[] NETWORK_DIRECTIONS = NetworkDirection.values();
+//? if !fabric && <1.21 {
+/*    public static final net.minecraftforge.common.BiomeManager.BiomeType[] BIOME_TYPES = net.minecraftforge.common.BiomeManager.BiomeType.values();
+*///?}
+//? if !fabric && <1.21 {
+/*    public static final net.minecraftforge.network.NetworkDirection[] NETWORK_DIRECTIONS = net.minecraftforge.network.NetworkDirection.values();
+*///?}
 }
-#endif

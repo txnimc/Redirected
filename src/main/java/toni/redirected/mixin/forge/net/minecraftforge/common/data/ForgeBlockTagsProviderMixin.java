@@ -1,24 +1,30 @@
-#if FORGELIKE
 package toni.redirected.mixin.forge.net.minecraftforge.common.data;
 
-import toni.redirected.utils.values.CommonValues;
-import net.minecraft.world.item.DyeColor;
+//? if !fabric && >=1.21 <26.1 {
+/*import toni.redirected.utils.values.CommonValues;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-#if mc >= 211
-import net.neoforged.neoforge.common.data.internal.NeoForgeBlockTagsProvider;
-#else
-import net.minecraftforge.common.data.ForgeBlockTagsProvider;
-#endif
-
-@Mixin(value = #if mc >= 211 NeoForgeBlockTagsProvider  #else ForgeBlockTagsProvider #endif.class, remap = false)
+@Mixin(value = net.neoforged.neoforge.common.data.internal.NeoForgeBlockTagsProvider.class, remap = false)
 public abstract class ForgeBlockTagsProviderMixin {
-    @Redirect(method = "addColored", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;values()[Lnet/minecraft/world/item/DyeColor;"))
-    private DyeColor[] redirectDyeColors() {
+    @Redirect(method = "addColored(Lnet/minecraft/tags/TagKey;Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;values()[Lnet/minecraft/world/item/DyeColor;"))
+    private net.minecraft.world.item.DyeColor[] redirectDyeColors() {
         return CommonValues.DYE_COLORS;
     }
 }
+*///?}
+//? if !fabric && <1.21 {
+/*import toni.redirected.utils.values.CommonValues;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
-#endif
+@Mixin(value = net.minecraftforge.common.data.ForgeBlockTagsProvider.class, remap = false)
+public abstract class ForgeBlockTagsProviderMixin {
+    @Redirect(method = "addColored(Ljava/util/function/Consumer;Lnet/minecraft/tags/TagKey;Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;values()[Lnet/minecraft/world/item/DyeColor;"))
+    private net.minecraft.world.item.DyeColor[] redirectDyeColors() {
+        return CommonValues.DYE_COLORS;
+    }
+}
+*///?}

@@ -1,16 +1,16 @@
 package toni.redirected.mixin.com.mojang.realmsclient.gui.screens;
 
-import com.mojang.realmsclient.gui.screens.RealmsResetNormalWorldScreen;
-import com.mojang.realmsclient.util.LevelType;
-import toni.redirected.utils.values.ClientValues;
+//? if <26.1 {
+/*import toni.redirected.utils.values.ClientValues;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(RealmsResetNormalWorldScreen.class)
+@Mixin(com.mojang.realmsclient.gui.screens.RealmsResetNormalWorldScreen.class)
 public abstract class RealmsResetNormalWorldScreenMixin {
-    @Redirect(method = "init", at = @At(value = "INVOKE", target = "Lcom/mojang/realmsclient/util/LevelType;values()[Lcom/mojang/realmsclient/util/LevelType;"))
-    private LevelType[] redirectLevelTypes() {
+    @Redirect(method = "init()V", at = @At(value = "INVOKE", target = "Lcom/mojang/realmsclient/util/LevelType;values()[Lcom/mojang/realmsclient/util/LevelType;"))
+    private com.mojang.realmsclient.util.LevelType[] redirectLevelTypes() {
         return ClientValues.LEVEL_TYPES;
     }
 }
+*///?}
