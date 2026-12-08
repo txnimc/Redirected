@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+@dev.kikugie.fletching_table.mixin.MixinEnvironment(type = dev.kikugie.fletching_table.mixin.MixinEnvironment.Env.CLIENT)
 @Mixin(net.minecraft.client.data.models.BlockModelGenerators.class)
 public abstract class BlockModelGeneratorsMixin {
     @Redirect(method = "createPointedDripstone()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/properties/DripstoneThickness;values()[Lnet/minecraft/world/level/block/state/properties/DripstoneThickness;"))

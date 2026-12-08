@@ -4,8 +4,14 @@ Automated tests in the real game, for every target, started from one command. Tw
 
 - **`playtest.py`** (here): starts the game through Gradle (`runServer` / `runClient`), drives it, reads the log and
   writes a report. Python 3.9+, standard library only, Windows / macOS / Linux.
-- **The director** (`src/main/java/.../playtest/`): inside the client, runs a script step by step with the real player,
-  real key bindings and the integrated server's commands. It does nothing unless `playtest.py` started the game.
+- **Comparator**, the playtest harness mod: inside the client, its director runs a script step by step with the real
+  player, real key bindings and the integrated server's commands. It is only in dev runs (`deps.comparator` in
+  `gradle.properties`), never in a release, and does nothing unless `playtest.py` started the game.
+- **This mod's checks** (`src/playtest/java`): Java checks a script can run. That source set sees all of the mod's
+  code, is part of dev runs only, and is never in the release jar.
+
+Comparator comes from the local Maven repository. On a new machine, or after changing it, publish it once from its
+own project: `./gradlew publishToMavenLocal` in `comparator/` (all targets).
 
 ```
 python dev/playtest/playtest.py list                                   # the targets
@@ -46,10 +52,14 @@ Every run fails on: a build error, a mixin that failed to apply, a crash report,
 A superflat world (`versions/<target>/run/saves/playtest`) made by that target's own dedicated server the first time
 a client run needs it (`--fresh` makes a new one): bedrock y -64, dirt, grass at **y -61**, so players stand at **y -60**.
 Peaceful, no structures. The client opens it directly (`--quickPlaySingleplayer`); `options.txt` is set up so the game
-doesn't pause when its window loses focus, is silent, and skips first-launch screens. The director hides the game
-window on its first frame, so a run never takes the keyboard focus or the mouse (it shows for a moment while the game
-starts); screenshots come from the game's own framebuffer. `--show` (client, matrix) keeps the window on screen to
-watch a run: then leave the mouse alone, the game captures it.
+doesn't pause when its window loses focus, is silent, and skips first-launch screens.
+
+**The window.** The game window is shown, so a run can be watched (its title shows the step the script is at), but it
+opens without the keyboard focus and the game never captures the mouse cursor, also when the window is clicked. The
+loader's early loading window is switched off for these runs (`earlyWindowControl = false` in the run folder's
+`config/fml.toml`), because it would open before anything can stop it from taking the focus. `--hide` (client,
+matrix) keeps the window off the screen; `--mouse` lets the game capture the cursor again, to play along in a run.
+Screenshots come from the game's own framebuffer either way.
 
 Game runs load the other mods a target lists in `deps.dev_mods`; `--no-dev-mods` (server,
 client, matrix) runs without them and writes to `out/<target>-<mode>-<script>-nodevmods/`.
@@ -86,14 +96,23 @@ Commands run at the world spawn as the server: target the player with `@p` / `@a
 `execute as @p at @s run ...` for positions relative to the player. Gamerule names changed in 1.21.11
 (`doDaylightCycle` became `advance_time`): gate those lines by version.
 
-**Java checks**, for what a command can't see (client state, your mod's internals, what was rendered). Register at
-client init (`RedirectedClient`), run with `java <name>` or `java <name> <argument>`:
+**Java checks**, for what a command can't see (client state, your mod's internals, what was rendered). They live in
+`src/playtest/java/<package>/playtest/Checks.java`, a `CheckSet` that Comparator loads when the test world is up (name
+other or more classes with `playtest.checks=<class>,<class>` in `gradle.properties`). Run them with `java <name>` or
+`java <name> <argument>`. Version-specific code works there like in `src/main` (`//? if`, `dev/renames.json`).
 
 ```java
-PlaytestChecks.register("lamp_lit", () -> PlaytestChecks.result(MyClientState.lampOn(), "lamp state " + MyClientState.lampOn()));
-// java lamps 3
-PlaytestChecks.registerWithArgument("lamps", arg -> PlaytestChecks.result(MyClientState.lamps() == Integer.parseInt(arg.trim()), "lamps " + MyClientState.lamps()));
+public final class Checks implements CheckSet {
+    @Override
+    public void register() {
+        Checks.register("lamp_lit", () -> Checks.result(MyClientState.lampOn(), "lamp state " + MyClientState.lampOn()));
+        // java lamps 3
+        Checks.registerWithArgument("lamps", arg -> Checks.equal("lamps", Integer.parseInt(arg.trim()), MyClientState.lamps()));
+    }
+}
 ```
+(`Checks` in the calls is `ol1v3.comparator.api.Checks`: write it out in full, or name your class differently.)
+Built in: `java mod_loaded` (this mod is loaded), `java mod_present <id>` and `java mod_absent <id>` (another mod).
 
 ## Server scripts (`dev/playtest/server/*.txt`)
 

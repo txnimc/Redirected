@@ -57,4 +57,10 @@ public class CommonValues {
     public static final net.minecraft.world.level.block.Rotation[] ROTATIONS = net.minecraft.world.level.block.Rotation.values();
     public static final net.minecraft.world.level.levelgen.GenerationStep.Decoration[] DECORATIONS = net.minecraft.world.level.levelgen.GenerationStep.Decoration.values();
     public static final int directionsLength = DIRECTIONS.length;
+//? if <26.1 {
+/*    public static final net.minecraft.world.level.chunk.storage.IOWorker.Priority[] IO_WORKER_PRIORITIES = net.minecraft.world.level.chunk.storage.IOWorker.Priority.values();
+    public static final net.minecraft.world.level.levelgen.DensityFunctions.Marker.Type[] DENSITY_FUNCTIONS_MARKER_TYPES = net.minecraft.world.level.levelgen.DensityFunctions.Marker.Type.values();
+    public static final net.minecraft.world.level.levelgen.DensityFunctions.Mapped.Type[] DENSITY_FUNCTIONS_MAPPED_TYPES = net.minecraft.world.level.levelgen.DensityFunctions.Mapped.Type.values();
+    public static final net.minecraft.world.level.levelgen.DensityFunctions.TwoArgumentSimpleFunction.Type[] DENSITY_FUNCTIONS_TWO_ARGUMENT_SIMPLE_FUNCTION_TYPES = net.minecraft.world.level.levelgen.DensityFunctions.TwoArgumentSimpleFunction.Type.values();
+*///?}
 }

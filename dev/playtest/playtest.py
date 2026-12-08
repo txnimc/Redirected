@@ -14,9 +14,11 @@ server  Boots the dedicated server (runServer) in a flat world, waits for "Done"
         RCON, stops it, and checks the log for mixin failures, crashes and errors from the mod. Headless: runs
         anywhere Java runs. This is the boot-to-Done gate that catches broken common mixins and registration.
 client  Starts the real client (runClient) straight into the flat world (the server mode makes it the first time).
-        The mod's playtest director (src/.../playtest/Playtest.java) runs the script in game: real key presses,
-        commands, Java checks, screenshots. Needs a display: a desktop, or --xvfb on a headless Linux box.
-        The game window is hidden while it runs (no stolen focus or mouse); --show keeps it on screen.
+        Comparator (the playtest harness mod, in dev runs only) runs the script in game: real key presses,
+        commands, Java checks (src/playtest/java), screenshots. Needs a display: a desktop, or --xvfb on a headless
+        Linux box. The game window is shown so you can watch, with the progress in its title, but it never takes
+        the keyboard focus or the mouse cursor. --hide keeps it off the screen; --mouse lets the game capture the
+        cursor when you click into it.
 matrix  Runs the jobs of a tier in dev/playtest/matrix.json, one after another.
 
 Each run writes dev/playtest/out/<target>-<mode>-<script>/: summary.json (what passed and failed), game.log (the full
@@ -530,6 +532,9 @@ def run_client(target: str, script: Path | None, xvfb: bool, timeout: float, boo
         "skipMultiplayerWarning": "true", "joinedFirstServer": "true", "renderDistance": "6", "simulationDistance": "6",
         "fullscreen": "false", "narrator": "0",
     }, ":")
+    if not target.endswith("-fabric"):
+        # no loader-made early loading window: it opens before the game can be told not to take the focus
+        merge_properties(run / "config" / "fml.toml", {"earlyWindowControl": "false"}, " = ")
     pid_file = out / "pid"
     gprops = {"playtest.world": WORLD, "playtest.out": str(out), "playtest.pidfile": str(pid_file), "playtest.audit": "1"}
     if script:
@@ -631,10 +636,14 @@ def main() -> int:
     for p in (sub.choices["server"], sub.choices["client"], m):
         p.add_argument("--no-dev-mods", action="store_true", help="run without the deps.dev_mods mods (-Pdev.mods=false; out folders get -nodevmods)")
     for p in (sub.choices["client"], m):
-        p.add_argument("--show", action="store_true", help="keep the game window on screen (client runs hide it otherwise)")
+        p.add_argument("--hide", action="store_true", help="keep the game window off the screen (it is shown without focus otherwise)")
+        p.add_argument("--mouse", action="store_true", help="let the game capture the mouse cursor when its window is clicked")
+        p.add_argument("--show", action="store_true", help=argparse.SUPPRESS)  # the old flag: showing is the default now
     a = ap.parse_args()
-    if getattr(a, "show", False):
-        EXTRA_PROPS["playtest.show"] = "1"
+    if getattr(a, "hide", False):
+        EXTRA_PROPS["playtest.hide"] = "1"
+    if getattr(a, "mouse", False):
+        EXTRA_PROPS["playtest.mouse"] = "1"
     if getattr(a, "no_dev_mods", False):
         global OUT_SUFFIX
         EXTRA_PROPS["dev.mods"] = "false"

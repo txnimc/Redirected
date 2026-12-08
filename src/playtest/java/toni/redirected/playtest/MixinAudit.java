@@ -1,4 +1,4 @@
-package toni.redirected.selftest;
+package toni.redirected.playtest;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
