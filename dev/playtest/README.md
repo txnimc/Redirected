@@ -19,8 +19,8 @@ python dev/playtest/playtest.py list                                   # the tar
 python dev/playtest/playtest.py server --target 26.3-fabric            # headless: boot, commands, log checks
 python dev/playtest/playtest.py client --target 1.20.1-forge           # real client, scripted, screenshots
 python dev/playtest/playtest.py client --target 26.3-fabric --script dev/playtest/client/my_feature.txt
-python dev/playtest/playtest.py matrix --tier servers                  # every target, server smoke, 4 games at a time
-python dev/playtest/playtest.py matrix --tier servers --jobs 8         # all eight at once (--jobs 1: one after another)
+python dev/playtest/playtest.py matrix --tier servers                  # every target, server smoke, 8 games at a time
+python dev/playtest/playtest.py matrix --tier full --jobs 4            # fewer at once (--jobs 1: one after another)
 python dev/playtest/playtest.py build --target 26.1.2-neoforge         # just build (no --target: ./gradlew dist)
 ```
 

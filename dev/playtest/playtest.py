@@ -19,8 +19,10 @@ client  Starts the real client (runClient) straight into the flat world (the ser
         Linux box. The game window is shown so you can watch, with the progress in its title, but it never takes
         the keyboard focus or the mouse cursor. --hide keeps it off the screen; --mouse lets the game capture the
         cursor when you click into it.
-matrix  Runs the jobs of a tier in dev/playtest/matrix.json, several games at once: --jobs N (default 4; 1 is one
-        after another). Two jobs of the same target never overlap.
+matrix  Runs the jobs of a tier in dev/playtest/matrix.json, several games at once: --jobs N (default 8; 1 is one
+        after another). Two jobs of the same target never overlap. The client windows are laid out in a grid on the
+        screen, so with 8 of them each is smaller than the usual 1280x720 and so are its screenshots (--no-tile, or
+        --jobs 1, for full-size ones).
 
 One Gradle call builds everything first and writes each target's launch command
 (versions/<target>/build/playtest/<mode>.launch.json, out/prepare.log); the games are then started from those files,
@@ -243,6 +245,10 @@ def gradle() -> list[str]:
     return [str(wrapper)]
 
 
+# cells for the game windows of a matrix that runs several clients at once (None: windows open where they like)
+TILE_SLOTS = None
+TILE_COUNT = 0
+
 MARKERS = {"out": "@OUT@", "script": "@SCRIPT@", "pidfile": "@PID@"}
 PRINT_LOCK = threading.Lock()
 
@@ -283,8 +289,10 @@ class Game:
     """The game, started from the launch file Gradle wrote for a target (prepare); its output is copied to a log file
     and watched line by line."""
 
-    def __init__(self, target: str, mode: str, values: dict[str, str | None], log: Path, xvfb: bool = False):
+    def __init__(self, target: str, mode: str, values: dict[str, str | None], log: Path, xvfb: bool = False,
+                 jvm_args: tuple[str, ...] = ()):
         launch = json.loads(launch_file(target, mode).read_text(encoding="utf-8"))
+        launch["jvmArgs"] = list(jvm_args) + launch["jvmArgs"]
         self.values = {MARKERS[k]: (Path(v).as_posix() if v else None) for k, v in values.items()}
         self.files = log.parent
         classpath = self.files / f"{mode}.classpath.args"
@@ -625,12 +633,18 @@ def run_client(target: str, script: Path | None, xvfb: bool, timeout: float, boo
     values = {"out": str(out), "script": str(script.resolve()) if script else None, "pidfile": str(pid_file)}
     say(f"[{target}] client: starting the game (the director closes it when the script ends)")
     t0 = time.time()
-    game = Game(target, "client", values, out / "game.log", xvfb=xvfb)
-    checks: list[dict] = []
-    if not game.wait_exit(timeout):
-        checks.append({"name": "timeout", "pass": False, "detail": f"the game was still running after {int(timeout)} s: stopped it"})
-        game.kill(pid_file)
-    game.close()
+    slot = TILE_SLOTS.get() if TILE_SLOTS is not None else None
+    try:
+        tile = (f"-Dcomparator.playtest.tile={slot}/{TILE_COUNT}",) if slot is not None else ()
+        game = Game(target, "client", values, out / "game.log", xvfb=xvfb, jvm_args=tile)
+        checks: list[dict] = []
+        if not game.wait_exit(timeout):
+            checks.append({"name": "timeout", "pass": False, "detail": f"the game was still running after {int(timeout)} s: stopped it"})
+            game.kill(pid_file)
+        game.close()
+    finally:
+        if slot is not None:
+            TILE_SLOTS.put(slot)
     text = game.text()
     res_file = out / "results.json"
     shots = []
@@ -681,7 +695,7 @@ def build(target_list: list[str]) -> int:
     return subprocess.call(gradle() + tasks + ["--console=plain"], cwd=ROOT)
 
 
-def matrix(tier: str, xvfb: bool, parallel: int) -> int:
+def matrix(tier: str, xvfb: bool, parallel: int, tile: bool = True) -> int:
     cfg = json.loads((HERE / "matrix.json").read_text(encoding="utf-8"))
     jobs = cfg["tiers"].get(tier)
     if jobs is None:
@@ -710,6 +724,15 @@ def matrix(tier: str, xvfb: bool, parallel: int) -> int:
                         "seconds": 0, "checks": [{"name": "runner", "pass": False, "detail": repr(e)}]}
 
     t0 = time.time()
+    clients = min(parallel, sum(1 for _, job, _ in todo if job["mode"] != "server"))
+    if tile and clients > 1 and "playtest.hide" not in EXTRA_PROPS:
+        # each client window gets its own cell of a grid on the screen, smaller than the usual 1280x720 when needed
+        global TILE_SLOTS, TILE_COUNT
+        import queue
+        TILE_COUNT = clients
+        TILE_SLOTS = queue.Queue()
+        for i in range(clients):
+            TILE_SLOTS.put(i)
     if parallel > 1 and len(todo) > 1:
         from concurrent.futures import ThreadPoolExecutor
         say(f"running {len(todo)} job(s), {min(parallel, len(todo))} at a time")
@@ -746,7 +769,8 @@ def main() -> int:
     m = sub.add_parser("matrix")
     m.add_argument("--tier", default="quick")
     m.add_argument("--xvfb", action="store_true")
-    m.add_argument("--jobs", type=int, default=4, help="games running at the same time (default 4; 1: one after another)")
+    m.add_argument("--jobs", type=int, default=8, help="games running at the same time (default 8; 1: one after another)")
+    m.add_argument("--no-tile", action="store_true", help="don't lay the game windows out in a grid (they keep 1280x720 and overlap)")
     for p in (sub.choices["server"], sub.choices["client"], m):
         p.add_argument("--no-dev-mods", action="store_true", help="run without the deps.dev_mods mods (-Pdev.mods=false; out folders get -nodevmods)")
     for p in (sub.choices["client"], m):
@@ -772,7 +796,7 @@ def main() -> int:
         return build([check_target(t) for t in a.target])
     if a.mode == "matrix":
         try:
-            return matrix(a.tier, a.xvfb, max(1, a.jobs))
+            return matrix(a.tier, a.xvfb, max(1, a.jobs), not a.no_tile)
         except ScriptError as e:
             sys.exit(str(e))
     target = check_target(a.target or active_target() or targets()[0])
