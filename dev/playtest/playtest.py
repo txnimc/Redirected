@@ -285,6 +285,26 @@ def launch_file(target: str, mode: str) -> Path:
     return ROOT / "versions" / target / "build" / "playtest" / f"{mode}.launch.json"
 
 
+def place_mods(workdir: Path, jars: list[str]) -> None:
+    """Makes run/mods hold this side's dev mods (client-only mods stay out of a server), the way the devMods Gradle
+    tasks do before runClient / runServer: prepare ran both, so the folder is as the last one left it."""
+    mods = workdir / "mods"
+    placed = mods / ".dev-mods"
+    want = {Path(j).name: Path(j) for j in jars}
+    if placed.is_file():
+        for name in placed.read_text(encoding="utf-8").split("\n"):
+            if name.strip() and name not in want:
+                (mods / name).unlink(missing_ok=True)
+    mods.mkdir(parents=True, exist_ok=True)
+    for name, jar in want.items():
+        if not (mods / name).is_file() or (mods / name).stat().st_size != jar.stat().st_size:
+            shutil.copyfile(jar, mods / name)
+    if want:
+        placed.write_text("\n".join(want), encoding="utf-8")
+    else:
+        placed.unlink(missing_ok=True)
+
+
 class Game:
     """The game, started from the launch file Gradle wrote for a target (prepare); its output is copied to a log file
     and watched line by line."""
@@ -310,6 +330,8 @@ class Game:
         self.log.flush()
         workdir = Path(launch["workingDir"])
         workdir.mkdir(parents=True, exist_ok=True)
+        if launch.get("mods") is not None:
+            place_mods(workdir, launch["mods"])
         kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WIN else {"start_new_session": True}
         self.proc = subprocess.Popen(cmd, cwd=workdir, env={**os.environ, **launch.get("environment", {})},
                                      stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -718,7 +740,7 @@ def matrix(tier: str, xvfb: bool, parallel: int, tile: bool = True) -> int:
             try:
                 if job["mode"] == "server":
                     return run_server(t, script, job.get("fresh", False), job.get("boot_timeout", 1800))
-                return run_client(t, script, xvfb or job.get("xvfb", False), job.get("timeout", 900), job.get("boot_timeout", 1800), False)
+                return run_client(t, script, xvfb or job.get("xvfb", False), job.get("timeout", 900), job.get("boot_timeout", 1800), job.get("fresh", False))
             except Exception as e:  # one broken job must not take the others down
                 return {"target": t, "mode": job["mode"], "script": str(script) if script else None, "passed": False,
                         "seconds": 0, "checks": [{"name": "runner", "pass": False, "detail": repr(e)}]}

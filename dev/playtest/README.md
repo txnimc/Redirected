@@ -52,7 +52,7 @@ Every run fails on: a build error, a mixin that failed to apply, a crash report,
 ## The test world
 
 A superflat world (`versions/<target>/run/saves/playtest`) made by that target's own dedicated server the first time
-a client run needs it (`--fresh` makes a new one): bedrock y -64, dirt, grass at **y -61**, so players stand at **y -60**.
+a client run needs it (`--fresh` makes a new one, `"fresh": true` in a matrix job does it every time: for a script that leaves something behind which its next run would trip over): bedrock y -64, dirt, grass at **y -61**, so players stand at **y -60**.
 Peaceful, no structures. The client opens it directly (`--quickPlaySingleplayer`); `options.txt` is set up so the game
 doesn't pause when its window loses focus, is silent, and skips first-launch screens.
 
@@ -75,7 +75,7 @@ Prefix a line with a version predicate to run it only there: `[>=1.21.11] cmd ga
 | step | does |
 |---|---|
 | `wait <ticks>` | wait (20 ticks = 1 s) |
-| `cmd <command>` | run a command on the integrated server, as the server (permission 4). Fails the run if the command reports an error (except "... already set to ...", a no-op that 26.x reports as one) |
+| `cmd <command>` | run a command on the integrated server, as the server (permission 4). Fails the run if the command reports an error (except one that says "already": a no-op such as a game rule that is already set or an advancement the player already has, which a second run in the same world hits) |
 | `check <name> <command>` | a check: passes when the command answers and reports no error. Made for `execute if ...` |
 | `expect <name> /<regex>/ <command>` | a check: passes when the command's answer matches the regex |
 | `java <name> [argument]` | a check written in Java (below), optionally with an argument (the rest of the line) |

@@ -74,11 +74,12 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
 
     /**
      * The packages whose mixins are client-only: `<mixin package>.client`, or every sub-package named in
-     * `mixins.client` (gradle.properties, comma separated, e.g. `client,net.minecraft.client`). A single class
+     * `mixins.client` (gradle.properties, comma separated, e.g. `client,net.minecraft.client`; `*` for a client-only
+     * mod: every mixin). A single class
      * elsewhere is marked with `@dev.kikugie.fletching_table.mixin.MixinEnvironment(type = MixinEnvironment.Env.CLIENT)`.
      */
     val mixinClientPackages: Array<String> = list("mixins.client").ifEmpty { listOf("client") }
-        .map { "$mixinPackage.$it" }.toTypedArray()
+        .map { if (it == "*") "$mixinPackage" else "$mixinPackage.$it" }.toTypedArray()
 
     private val accessWidenerSource: java.io.File? = listOf(project.file("src/main/resources/$modId.accesswidener"),
         project.rootProject.file("src/main/resources/$modId.accesswidener")).firstOrNull { it.isFile }
@@ -188,6 +189,13 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
      * mods go on `modRuntimeOnly`, which ModDevGradle Legacy remaps.
      * To also compile against one, list it in `deps.compile_mods`.
      */
+    /**
+     * The jars run/mods holds for runClient and for runServer (not on Forge, see [configureDevMods]). The playtest
+     * launch files carry them: the runner prepares both sides with one Gradle call and puts the right jars in place
+     * itself before each game.
+     */
+    private val devModJars = mutableMapOf<String, org.gradle.api.file.FileCollection>()
+
     private fun configureDevMods() {
         val p = project
         val modsDir = p.file("run/mods")
@@ -203,6 +211,7 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
             val on = devModsOn && coords.isNotEmpty()
             val jars = p.configurations.detachedConfiguration(*coords.map { p.dependencies.create(it) }.toTypedArray())
                 .apply { isTransitive = false }
+            devModJars[runTask] = if (on) jars else p.files()
             val task = p.tasks.register(taskName) {
                 if (on) inputs.files(jars)
                 inputs.property("on", on)
@@ -471,6 +480,8 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
                             "args" to (run.args.orEmpty() + run.argumentProviders.flatMap { it.asArguments() }),
                             "workingDir" to p.file("run").absolutePath,
                             "environment" to environment,
+                            // the dev mods of this side, for run/mods (absent: they are on the classpath, or there are none)
+                            "mods" to devModJars["run$cap"]?.files?.map { it.absolutePath },
                         )
                         out.get().asFile.apply { parentFile.mkdirs() }.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(launch)))
                     }
@@ -509,7 +520,7 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
         val renames = p.tasks.register("applyRenames$suffix", ApplyRenames::class.java) {
             // lazily: Stonecutter adds its generated source directory after the buildscript is evaluated
             sourceDirs.from(p.provider { main.java.srcDirs })
-            dependsOn(p.tasks.matching { it.name == "stonecutterGenerate" })
+            dependsOn(p.tasks.matching { it.name == "stonecutterGenerate$suffix" })
             rules.set(rulesFile)
             mcVersion.set(mc)
             outputDir.set(p.layout.buildDirectory.dir("generated/renamed/$sourceSet/java"))
