@@ -356,6 +356,7 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
         configureCompileMods()
         configureDevMods()
         configurePublishing()
+        configureLaunchFiles()
     }
 
     /**
@@ -434,6 +435,50 @@ class ModTarget(val project: Project, val mc: String, val loader: String) {
      * that for runClient / runServer) has the checks. Comparator itself arrives as a mod, through [devMods]; only its
      * API package (no Minecraft classes) is compiled against, so its jar needs no remapping here.
      */
+    /**
+     * `playtestClientLaunch` / `playtestServerLaunch`: everything runClient / runServer would do before starting the
+     * game (compile, dev mods, the loader's own launch files), and then, instead of starting it, the command they would
+     * run, written to build/playtest/<mode>.launch.json. dev/playtest/playtest.py starts the games from those files, so
+     * that one Gradle call prepares every target and several games can run at once.
+     */
+    private fun configureLaunchFiles() {
+        val p = project
+        p.afterEvaluate {
+            for (mode in listOf("client", "server")) {
+                val cap = mode.replaceFirstChar { it.uppercase() }
+                val run = p.tasks.findByName("run$cap") as? org.gradle.api.tasks.JavaExec ?: continue
+                p.tasks.register("playtest${cap}Launch") {
+                    group = "playtest"
+                    description = "Prepares run$cap and writes its launch command to build/playtest/$mode.launch.json"
+                    dependsOn(run.taskDependencies)
+                    dependsOn(run.classpath)
+                    val out = p.layout.buildDirectory.file("playtest/$mode.launch.json")
+                    outputs.file(out)
+                    outputs.upToDateWhen { false }
+                    doLast {
+                        // ModDevGradle only hands its classpath and environment to the task when it runs
+                        fun late(getter: String): Any? = run.javaClass.methods.firstOrNull { it.name == getter && it.parameterCount == 0 }?.invoke(run)
+                        val lateClasspath = (late("getClasspathProvider") as? org.gradle.api.file.FileCollection)?.files.orEmpty()
+                        val lateEnvironment = (late("getEnvironmentProperty") as? org.gradle.api.provider.MapProperty<*, *>)?.get().orEmpty()
+                        val inherited = System.getenv()
+                        val environment = run.environment.mapValues { it.value.toString() }.filter { inherited[it.key] != it.value } +
+                            lateEnvironment.map { it.key.toString() to it.value.toString() }
+                        val launch = mapOf(
+                            "java" to (run.javaLauncher.orNull?.executablePath?.asFile?.absolutePath ?: run.executable),
+                            "jvmArgs" to run.allJvmArgs,
+                            "classpath" to (run.classpath.files + lateClasspath).map { it.absolutePath },
+                            "mainClass" to run.mainClass.get(),
+                            "args" to (run.args.orEmpty() + run.argumentProviders.flatMap { it.asArguments() }),
+                            "workingDir" to p.file("run").absolutePath,
+                            "environment" to environment,
+                        )
+                        out.get().asFile.apply { parentFile.mkdirs() }.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(launch)))
+                    }
+                }
+            }
+        }
+    }
+
     private fun configurePlaytestSources() {
         val coordinate = comparator ?: return
         val p = project

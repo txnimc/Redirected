@@ -2,8 +2,9 @@
 
 Automated tests in the real game, for every target, started from one command. Two halves:
 
-- **`playtest.py`** (here): starts the game through Gradle (`runServer` / `runClient`), drives it, reads the log and
-  writes a report. Python 3.9+, standard library only, Windows / macOS / Linux.
+- **`playtest.py`** (here): has Gradle build the targets and write down how each game is started (one Gradle call
+  for all of them), starts the games itself, several at once in a matrix, drives them, reads the logs and writes a
+  report. Python 3.9+, standard library only, Windows / macOS / Linux.
 - **Comparator**, the playtest harness mod: inside the client, its director runs a script step by step with the real
   player, real key bindings and the integrated server's commands. It is only in dev runs (`deps.comparator` in
   `gradle.properties`), never in a release, and does nothing unless `playtest.py` started the game.
@@ -18,7 +19,8 @@ python dev/playtest/playtest.py list                                   # the tar
 python dev/playtest/playtest.py server --target 26.3-fabric            # headless: boot, commands, log checks
 python dev/playtest/playtest.py client --target 1.20.1-forge           # real client, scripted, screenshots
 python dev/playtest/playtest.py client --target 26.3-fabric --script dev/playtest/client/my_feature.txt
-python dev/playtest/playtest.py matrix --tier servers                  # every target, server smoke
+python dev/playtest/playtest.py matrix --tier servers                  # every target, server smoke, 4 games at a time
+python dev/playtest/playtest.py matrix --tier servers --jobs 8         # all eight at once (--jobs 1: one after another)
 python dev/playtest/playtest.py build --target 26.1.2-neoforge         # just build (no --target: ./gradlew dist)
 ```
 
@@ -42,7 +44,7 @@ Every run fails on: a build error, a mixin that failed to apply, a crash report,
 | file | what |
 |---|---|
 | `summary.json` | `passed`, every check with its detail, `problems` found in the log |
-| `game.log` | the whole Gradle + game output (problems point at its line numbers) |
+| `game.log` | the whole game output (problems point at its line numbers); the build's output is `out/prepare.log` |
 | `latest.log` | the game's own `logs/latest.log` |
 | `results.json` | client: the director's checks |
 | `shots/*.png` | client: the `shot` screenshots (1280x720) |
