@@ -11,7 +11,10 @@ public abstract class BlockModelGuiLightMixin {
     
     @Overwrite
     public static BlockModel.GuiLight getByName(String name) {
-        return ClientMaps.GUI_LIGHT_NAME_MAP.get(name);
+        BlockModel.GuiLight found = ClientMaps.GUI_LIGHT_NAME_MAP.get(name);
+        // other mods catch this exception, like the original method throws
+        if (found == null) throw new IllegalArgumentException("Invalid gui light: " + name);
+        return found;
     }
 }
 *///?}

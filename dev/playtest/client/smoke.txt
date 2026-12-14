@@ -11,6 +11,7 @@ cmd tp @a 0.5 -60 0.5 -90 0
 wait 40
 
 java mod_loaded
+java unknown_slot_throws
 check flat_world execute if block 0 -61 0 minecraft:grass_block
 screen no_screen_open none
 

@@ -12,7 +12,10 @@ public abstract class FrameTypeMixin {
     
     @Overwrite
     public static FrameType byName(String name) {
-        return CommonMaps.FRAME_TYPE_NAME_MAP.get(name);
+        FrameType found = CommonMaps.FRAME_TYPE_NAME_MAP.get(name);
+        // other mods catch this exception, like the original method throws
+        if (found == null) throw new IllegalArgumentException("Unknown frame type '" + name + "'");
+        return found;
     }
 }
 *///?}

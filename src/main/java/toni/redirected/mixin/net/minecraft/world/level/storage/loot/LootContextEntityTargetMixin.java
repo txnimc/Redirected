@@ -11,7 +11,10 @@ public abstract class LootContextEntityTargetMixin {
     
     @Overwrite
     public static LootContext.EntityTarget getByName(String name) {
-        return CommonMaps.ENTITY_TARGET_NAME_MAP.get(name);
+        LootContext.EntityTarget found = CommonMaps.ENTITY_TARGET_NAME_MAP.get(name);
+        // other mods catch this exception, like the original method throws
+        if (found == null) throw new IllegalArgumentException("Invalid entity target " + name);
+        return found;
     }
 }
 *///?}

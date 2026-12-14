@@ -16,7 +16,10 @@ public abstract class EquipmentSlotMixin {
 
     @Overwrite
     public static EquipmentSlot byName(String targetName) {
-        return CommonMaps.EQUIPMENT_SLOT_NAME_MAP.get(targetName);
+        EquipmentSlot found = CommonMaps.EQUIPMENT_SLOT_NAME_MAP.get(targetName);
+        // other mods catch this exception, like the original method throws
+        if (found == null) throw new IllegalArgumentException("Invalid slot '" + targetName + "'");
+        return found;
     }
 
     //? if <1.21 {

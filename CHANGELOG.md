@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- Fix crash with Iron's Spells when upgrading a spell book in the Arcane Anvil
+- Unknown names throw an error like vanilla instead of returning nothing
+
 ## 2.0.0
 
 - Modernize on new template

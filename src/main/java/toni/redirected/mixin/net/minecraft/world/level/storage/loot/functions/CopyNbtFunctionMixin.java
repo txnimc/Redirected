@@ -13,7 +13,10 @@ public class CopyNbtFunctionMixin {
         
         @Overwrite
         public static CopyNbtFunction.MergeStrategy getByName(String name) {
-            return CommonMaps.COPY_NBT_FUNCTION_MERGE_STRATEGY_NAME_MAP.get(name);
+            CopyNbtFunction.MergeStrategy found = CommonMaps.COPY_NBT_FUNCTION_MERGE_STRATEGY_NAME_MAP.get(name);
+            // other mods catch this exception, like the original method throws
+            if (found == null) throw new IllegalArgumentException("Invalid merge strategy" + name);
+            return found;
         }
     }
 
@@ -22,7 +25,10 @@ public class CopyNbtFunctionMixin {
         
         @Overwrite
         public static CopyNameFunction.NameSource getByName(String name) {
-            return CommonMaps.NAME_SOURCE_NAME_MAP.get(name);
+            CopyNameFunction.NameSource found = CommonMaps.NAME_SOURCE_NAME_MAP.get(name);
+            // other mods catch this exception, like the original method throws
+            if (found == null) throw new IllegalArgumentException("Invalid name source " + name);
+            return found;
         }
     }
 }
