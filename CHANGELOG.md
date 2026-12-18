@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- Updated to 26.4.1
+
 ## 2.0.1
 
 - Fix crash with Iron's Spells when upgrading a spell book in the Arcane Anvil

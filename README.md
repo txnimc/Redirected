@@ -12,7 +12,7 @@ enum, and replaces a few name lookups that walked `values()` with a map.
 
 | | |
 |---|---|
-| Minecraft | 26.4, 26.1.2, 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge) |
+| Minecraft | 26.4.1, 26.1.2, 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge) |
 | Required | nothing |
 
 Works on the client and on a dedicated server; neither side needs the other to have it.
